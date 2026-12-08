@@ -62,6 +62,15 @@ do
   done
 done
 
+${CXX:-clang++} -std=c++20 -O2 -march=native -g -Wall -Ibuild build/lodepng.o fpnge.cc fpnge_test.cc -o build/fpnge_test
+if ./build/fpnge_test
+then
+  echo -e "\033[0;32munit_tests\033[;m"
+else
+  echo -e "\033[1;31munit_tests\033[;m"
+  FAILURES=$((FAILURES+1))
+fi
+CASES=$((CASES+1))
 
 echo $CASES cases, $FAILURES failures
 

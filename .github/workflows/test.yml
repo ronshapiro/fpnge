@@ -39,3 +39,23 @@ jobs:
             -Ibuild build/lodepng_fuzz.o fpnge.cc fpnge_fuzzer.cc -o build/fpnge_fuzzer_nopclmul
           ./build/fpnge_fuzzer_nopclmul -max_total_time=10
 
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Build and run unit tests
+        run: |
+          mkdir -p build
+          wget -O build/lodepng.cpp https://raw.githubusercontent.com/lvandeve/lodepng/8c6a9e30576f07bf470ad6f09458a2dcd7a6a84a/lodepng.cpp
+          wget -O build/lodepng.h https://raw.githubusercontent.com/lvandeve/lodepng/8c6a9e30576f07bf470ad6f09458a2dcd7a6a84a/lodepng.h
+          clang++ -O2 -fsanitize=address -c build/lodepng.cpp -o build/lodepng_asan.o
+          clang++ -std=c++20 -O2 -g -march=native -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=all \
+            -Ibuild build/lodepng_asan.o fpnge.cc fpnge_test.cc -o build/fpnge_test
+          ./build/fpnge_test
+          clang++ -std=c++20 -O2 -g -msse4.1 -mno-pclmul -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=all \
+            -Ibuild build/lodepng_asan.o fpnge.cc fpnge_test.cc -o build/fpnge_test_dispatch
+          ./build/fpnge_test_dispatch
+          clang++ -std=c++20 -O2 -g -msse4.1 -mno-pclmul -DFPNGE_DISABLE_DYNAMIC_DISPATCH -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=all \
+            -Ibuild build/lodepng_asan.o fpnge.cc fpnge_test.cc -o build/fpnge_test_nopclmul
+          ./build/fpnge_test_nopclmul
+
